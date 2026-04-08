@@ -205,6 +205,7 @@ class ProjectConfigManager(PartialMarimoConfigReader):
             project_config = self._resolve_dotenv(project_config)
             project_config = self._resolve_custom_css(project_config)
             project_config = self._resolve_vimrc(project_config)
+            project_config = self._resolve_helixrc(project_config)
         except Exception as e:
             LOGGER.warning("Failed to read project config: %s", e)
             return {}
@@ -303,6 +304,29 @@ class ProjectConfigManager(PartialMarimoConfigReader):
         return {
             **config,
             "keymap": {**keymap, "vimrc": resolved_vimrc},
+        }
+
+    def _resolve_helixrc(
+        self, config: PartialMarimoConfig
+    ) -> PartialMarimoConfig:
+        if self.pyproject_path is None:
+            return config
+
+        if "keymap" not in config:
+            return config
+
+        keymap = config["keymap"]
+        helixrc = keymap.get("helixrc")
+
+        if not isinstance(helixrc, str):
+            return config
+
+        resolved_helixrc = str(
+            (self.pyproject_path.parent / helixrc).absolute()
+        )
+        return {
+            **config,
+            "keymap": {**keymap, "helixrc": resolved_helixrc},
         }
 
 

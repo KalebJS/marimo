@@ -13,15 +13,20 @@ import {
   type KeyBinding,
   keymap,
 } from "@codemirror/view";
+import { helix } from "codemirror-helix";
 import { getCM, vim } from "@replit/codemirror-vim";
 import type { KeymapConfig } from "@/core/config/config-schema";
 import type { HotkeyProvider } from "@/core/hotkeys/hotkeys";
 import { logNever } from "@/utils/assertNever";
 import { once } from "@/utils/once";
 import { cellActionsState } from "../cells/state";
+import { helixKeymapExtension } from "./helix";
 import { vimKeymapExtension } from "./vim";
 
-export const KEYMAP_PRESETS = ["default", "vim"] as const;
+// drawSelection is disabled because marimo's CodeMirror setup already includes it
+const helixExtension = helix({ drawSelection: false });
+
+export const KEYMAP_PRESETS = ["default", "vim", "helix"] as const;
 
 export function keymapBundle(
   config: KeymapConfig,
@@ -67,6 +72,30 @@ export function keymapBundle(
         // Custom vim keymaps for cell navigation
         Prec.high(vimKeymapExtension()),
       ];
+    case "helix":
+      return [
+        keymap.of(defaultHelixKeymap()),
+        keymap.of(overrideKeymap(hotkeys)),
+        // delete the cell on double press of "d", if the cell is empty
+        Prec.high(
+          doubleCharacterListener(
+            "d",
+            (view) => view.state.doc.toString() === "",
+            (view) => {
+              if (view.state.doc.toString() === "") {
+                const actions = view.state.facet(cellActionsState);
+                actions.deleteCell();
+                return true;
+              }
+              return false;
+            },
+          ),
+        ),
+        // Base helix mode
+        helixExtension,
+        // Custom helix keymaps for cell navigation
+        Prec.high(helixKeymapExtension()),
+      ];
     default:
       logNever(config.preset);
       return [];
@@ -107,6 +136,15 @@ const defaultVimKeymap = once(() => {
   //   - it should just go to the next line
   // Ctrl-v goes to the bottom of the cell
   //   - should enter blockwise visual mode
+  return defaultKeymap().filter(
+    (k) => !toRemove.has(k.key || k.mac || k.linux || k.win || ""),
+  );
+});
+
+const defaultHelixKeymap = once(() => {
+  // Remove keys that conflict with helix's default bindings.
+  // Ctrl-a/e in helix are used for moving to line start/end.
+  const toRemove = new Set(["Ctrl-a", "Ctrl-e"]);
   return defaultKeymap().filter(
     (k) => !toRemove.has(k.key || k.mac || k.linux || k.win || ""),
   );
@@ -158,6 +196,7 @@ function doubleCharacterListener(
 export const visibleForTesting = {
   defaultKeymap,
   defaultVimKeymap,
+  defaultHelixKeymap,
   overrideKeymap,
   OVERRIDDEN_COMMANDS,
 };

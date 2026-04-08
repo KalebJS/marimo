@@ -81,9 +81,34 @@ export function useConfigActions() {
       },
     },
     {
-      // Adding VIM here to make it easy to search
+      label: "Config > Switch keymap to Helix",
+      hidden: config.keymap.preset === "helix",
+      handle: () => {
+        handleUserConfig({
+          keymap: {
+            ...config.keymap,
+            preset: "helix",
+          },
+        });
+      },
+    },
+    {
+      // Adding VIM and HELIX here to make it easy to search
       label: "Config > Switch keymap to default (current: VIM)",
-      hidden: config.keymap.preset === "default",
+      hidden: config.keymap.preset !== "vim",
+      handle: () => {
+        handleUserConfig({
+          keymap: {
+            ...config.keymap,
+            preset: "default",
+          },
+        });
+      },
+    },
+    {
+      // Adding HELIX here to make it easy to search
+      label: "Config > Switch keymap to default (current: HELIX)",
+      hidden: config.keymap.preset !== "helix",
       handle: () => {
         handleUserConfig({
           keymap: {

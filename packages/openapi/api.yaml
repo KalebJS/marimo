@@ -2415,13 +2415,18 @@ components:
       type: object
     KeymapConfig:
       description: "Configuration for keymaps.\n\n    **Keys.**\n\n    - `preset`:\
-        \ one of `\"default\"` or `\"vim\"`\n    - `overrides`: a dict of keymap actions\
-        \ to their keymap override\n    - `vimrc`: path to a vimrc file to load keymaps\
-        \ from\n    - `destructive_delete`: if `True`, allows deleting cells with\
-        \ content."
+        \ one of `\"default\"`, `\"vim\"`, or `\"helix\"`\n    - `overrides`: a dict\
+        \ of keymap actions to their keymap override\n    - `vimrc`: path to a vimrc\
+        \ file to load keymaps from\n    - `helixrc`: path to a helix config.toml\
+        \ file to load keymaps from\n    - `destructive_delete`: if `True`, allows\
+        \ deleting cells with content."
       properties:
         destructive_delete:
           type: boolean
+        helixrc:
+          anyOf:
+          - type: string
+          - type: 'null'
         overrides:
           additionalProperties:
             type: string
@@ -2429,6 +2434,7 @@ components:
         preset:
           enum:
           - default
+          - helix
           - vim
         vimrc:
           anyOf:

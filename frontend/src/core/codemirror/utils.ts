@@ -53,6 +53,21 @@ export function isInVimNormalMode(ev: EditorView): boolean {
   return vimState.mode === "normal";
 }
 
+/**
+ * Check if the editor is in helix normal mode.
+ *
+ * Helix uses `cm-hx-block-cursor` on the scrollDOM when NOT in insert mode.
+ * Normal mode has single-character (≤1 char) cursor ranges, while select mode
+ * has extended selections.
+ */
+export function isInHelixNormalMode(ev: EditorView): boolean {
+  if (!ev.scrollDOM.classList.contains("cm-hx-block-cursor")) {
+    return false; // insert mode
+  }
+  // Distinguish normal (1-char cursor) from select (extended selection)
+  return ev.state.selection.ranges.every((r) => r.to - r.from <= 1);
+}
+
 export function selectAllText(ev: EditorView | undefined) {
   if (!ev) {
     return;
